@@ -4,168 +4,1309 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coffee Barista | Your AI Coffee Companion</title>
+
     <style>
+        :root {
+            color-scheme: light;
+            --cream: #f7f2e9;
+            --paper: #fffdf8;
+            --sand: #e9dfd0;
+            --ink: #30231c;
+            --muted: #82756b;
+            --coffee: #70452f;
+            --coffee-dark: #291b16;
+            --caramel: #c89863;
+            --serif: Georgia, "Times New Roman", serif;
+            --sans: "Segoe UI", Arial, sans-serif;
+        }
+
         * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5efe6;
-            color: #35251e;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
         }
 
-        header {
-            padding: 22px 8%;
+        a { color: inherit; text-decoration: none; }
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        .site-header {
+            position: sticky;
+            z-index: 10;
+            top: 0;
+            border-bottom: 1px solid rgb(48 35 28 / 7%);
+            background: rgb(247 242 233 / 93%);
+            backdrop-filter: blur(16px);
+        }
+
+        .nav-shell {
+            width: min(1180px, calc(100% - 48px));
+            min-height: 78px;
+            margin: auto;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            background: #35251e;
-            color: #fff8ed;
+            justify-content: space-between;
+            gap: 28px;
         }
 
-        .logo { font-size: 23px; font-weight: bold; }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--ink);
+            font-family: var(--serif);
+            font-size: 21px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .logo-mark {
+            display: grid;
+            width: 35px;
+            height: 35px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--coffee-dark);
+            color: #fffaf2;
+            font-family: var(--sans);
+            font-size: 17px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 34px;
+            color: #61544a;
+            font-size: 13px;
+        }
+
+        .nav-links a:not(.nav-cta) {
+            transition: color .2s ease;
+        }
+
+        .nav-links a:not(.nav-cta):hover { color: var(--caramel); }
+
+        .nav-cta, .button-primary {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 21px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--coffee-dark);
+            color: #fffaf2;
+            font-size: 13px;
+            font-weight: 600;
+            transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+        }
+
+        .nav-cta:hover, .button-primary:hover {
+            transform: translateY(-2px);
+            background: var(--coffee);
+            box-shadow: 0 9px 22px rgb(41 27 22 / 16%);
+        }
 
         .hero {
-            text-align: center;
-            padding: 65px 20px 35px;
+            position: relative;
+            overflow: hidden;
+            padding: 76px 24px 88px;
+        }
+
+        .hero-shell {
+            width: min(1120px, 100%);
+            min-height: 460px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1.03fr .97fr;
+            align-items: center;
+            gap: 46px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--coffee);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 22px;
+            height: 1px;
+            background: var(--caramel);
+            content: "";
         }
 
         .hero h1 {
-            font-family: Georgia, serif;
-            font-size: clamp(36px, 6vw, 58px);
-            margin-bottom: 12px;
+            max-width: 620px;
+            margin: 22px 0 20px;
+            font-family: var(--serif);
+            font-size: clamp(48px, 6.5vw, 78px);
+            font-weight: 400;
+            letter-spacing: -.055em;
+            line-height: .99;
         }
 
-        .hero p { color: #78665a; font-size: 17px; }
+        .hero h1 em {
+            color: var(--coffee);
+            font-weight: 400;
+        }
 
-        .container {
-            max-width: 680px;
-            margin: 20px auto 70px;
-            padding: 35px;
-            background: #fffaf3;
+        .hero-copy {
+            max-width: 440px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 21px;
+            margin-top: 30px;
+        }
+
+        .text-link {
+            color: var(--coffee);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .text-link span { margin-left: 5px; transition: margin .2s ease; }
+        .text-link:hover span { margin-left: 10px; }
+
+        .hero-art {
+            position: relative;
+            display: grid;
+            min-height: 430px;
+            place-items: center;
+        }
+
+        .art-orbit {
+            position: absolute;
+            width: min(390px, 84vw);
+            aspect-ratio: 1;
+            border: 1px solid rgb(112 69 47 / 15%);
+            border-radius: 50%;
+        }
+
+        .art-orbit::before, .art-orbit::after {
+            position: absolute;
+            border-radius: 50%;
+            content: "";
+        }
+
+        .art-orbit::before {
+            inset: 23px;
+            border: 1px dashed rgb(112 69 47 / 14%);
+        }
+
+        .art-orbit::after {
+            width: 9px;
+            height: 9px;
+            top: 42px;
+            right: 51px;
+            background: var(--caramel);
+            box-shadow: -300px 165px 0 -2px #a87450;
+        }
+
+        .coffee-scene {
+            position: relative;
+            z-index: 1;
+            width: 320px;
+            height: 330px;
+        }
+
+        .scene-glow {
+            position: absolute;
+            top: 28px;
+            left: 21px;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ead7bd 0, #ead7bd 47%, #e8dfd2 48%, #e8dfd2 69%, transparent 70%);
+        }
+
+        .steam {
+            position: absolute;
+            top: 28px;
+            left: 145px;
+            width: 48px;
+            height: 64px;
+            border-right: 2px solid rgb(112 69 47 / 42%);
+            border-radius: 50%;
+            transform: rotate(12deg);
+        }
+
+        .steam::before, .steam::after {
+            position: absolute;
+            width: 32px;
+            height: 49px;
+            border-left: 2px solid rgb(112 69 47 / 28%);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .steam::before { top: 11px; left: -21px; transform: rotate(-20deg); }
+        .steam::after { top: 3px; left: 17px; transform: rotate(24deg); }
+
+        .cup-saucer {
+            position: absolute;
+            bottom: 49px;
+            left: 42px;
+            width: 238px;
+            height: 30px;
+            border: 5px solid #d6c3ac;
+            border-top: 2px solid #fdf8ef;
+            border-radius: 50%;
+            background: linear-gradient(#f8f2e9, #d9c6ae);
+            box-shadow: 0 18px 23px rgb(71 45 30 / 14%);
+        }
+
+        .cup {
+            position: absolute;
+            bottom: 73px;
+            left: 79px;
+            width: 148px;
+            height: 124px;
+            border: 1px solid #e8dccb;
+            border-radius: 10px 10px 58px 58px;
+            background: linear-gradient(100deg, #fffdf8 0%, #fffaf0 55%, #e8ddcd 100%);
+            box-shadow: inset -14px -6px 21px rgb(89 58 38 / 8%), 0 16px 21px rgb(71 45 30 / 12%);
+        }
+
+        .cup::before {
+            position: absolute;
+            top: 13px;
+            left: -5px;
+            width: 148px;
+            height: 22px;
+            border: 5px solid #e5d7c4;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, #442719 0 58%, #b98a5c 60% 68%, #fff9ee 70%);
+            content: "";
+        }
+
+        .cup::after {
+            position: absolute;
+            top: 27px;
+            right: -37px;
+            width: 47px;
+            height: 51px;
+            border: 10px solid #f6efe5;
+            border-left-width: 7px;
+            border-radius: 50%;
+            box-shadow: inset -4px 0 #e1d1bc;
+            content: "";
+        }
+
+        .floating-note {
+            position: absolute;
+            right: -11px;
+            bottom: 73px;
+            z-index: 2;
+            padding: 14px 17px;
+            border: 1px solid rgb(48 35 28 / 7%);
+            border-radius: 14px;
+            background: var(--paper);
+            box-shadow: 0 12px 35px rgb(48 35 28 / 9%);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .floating-note strong {
+            display: block;
+            margin-top: 4px;
+            color: var(--ink);
+            font-family: var(--serif);
+            font-size: 17px;
+            font-weight: 400;
+        }
+
+        .section-shell {
+            width: min(1120px, calc(100% - 48px));
+            margin: auto;
+        }
+
+        .section-intro { max-width: 560px; margin-bottom: 34px; }
+        .section-intro.center { margin-right: auto; margin-left: auto; text-align: center; }
+        .section-intro.center .eyebrow { justify-content: center; }
+
+        .section-title {
+            margin: 13px 0 12px;
+            font-family: var(--serif);
+            font-size: clamp(35px, 4vw, 50px);
+            font-weight: 400;
+            letter-spacing: -.04em;
+            line-height: 1.1;
+        }
+
+        .section-description {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .discover {
+            padding: 92px 0 100px;
+            background: #efe7db;
+        }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .mood-card {
+            min-height: 156px;
+            padding: 22px;
+            border: 1px solid rgb(83 60 43 / 9%);
+            border-radius: 15px;
+            background: rgb(255 253 248 / 76%);
+            color: var(--ink);
+            text-align: left;
+            transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease;
+        }
+
+        .mood-card:hover, .mood-card[aria-pressed="true"] {
+            transform: translateY(-4px);
+            border-color: rgb(112 69 47 / 35%);
+            background: var(--paper);
+            box-shadow: 0 13px 28px rgb(48 35 28 / 8%);
+        }
+
+        .mood-icon {
+            display: block;
+            margin-bottom: 13px;
+            font-size: 21px;
+        }
+
+        .mood-card strong {
+            display: block;
+            margin-bottom: 6px;
+            font-family: var(--serif);
+            font-size: 19px;
+            font-weight: 400;
+        }
+
+        .mood-card span:last-child {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .how-it-works {
+            padding: 91px 0 96px;
+            background: var(--coffee-dark);
+            color: #fff8ee;
+        }
+
+        .how-it-works .eyebrow { color: #d3aa7a; }
+        .how-it-works .section-intro { margin-bottom: 46px; }
+        .how-it-works .section-title { max-width: 480px; }
+        .how-it-works .section-description { color: #c2b1a3; }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .step-card {
+            padding: 23px 4px 4px;
+            border-top: 1px solid rgb(255 248 238 / 22%);
+        }
+
+        .step-number {
+            display: block;
+            margin-bottom: 24px;
+            color: #c89a6a;
+            font-family: var(--serif);
+            font-size: 18px;
+        }
+
+        .step-card h3 {
+            margin: 0 0 11px;
+            font-family: var(--serif);
+            font-size: 25px;
+            font-weight: 400;
+        }
+
+        .step-card p {
+            max-width: 280px;
+            margin: 0;
+            color: #bdafa4;
+            font-size: 13px;
+            line-height: 1.75;
+        }
+
+        .recommendation {
+            padding: 100px 0;
+            background: #f9f5ee;
+        }
+
+        .recommendation-layout {
+            display: grid;
+            grid-template-columns: .85fr 1.15fr;
+            align-items: start;
+            gap: 72px;
+        }
+
+        .recommendation-copy { padding-top: 27px; }
+        .recommendation-copy .section-title { max-width: 410px; }
+        .recommendation-copy .section-description { max-width: 380px; }
+
+        .form-card {
+            padding: 31px;
+            border: 1px solid rgb(48 35 28 / 8%);
             border-radius: 20px;
-            box-shadow: 0 12px 40px #35251e12;
+            background: var(--paper);
+            box-shadow: 0 20px 55px rgb(48 35 28 / 7%);
+        }
+
+        .form-card-title {
+            margin: 0 0 6px;
+            font-family: var(--serif);
+            font-size: 23px;
+            font-weight: 400;
+        }
+
+        .form-card-subtitle {
+            margin: 0 0 21px;
+            color: var(--muted);
+            font-size: 12px;
         }
 
         label {
             display: block;
-            font-weight: bold;
-            margin: 24px 0 12px;
+            margin: 18px 0 8px;
+            color: #51443b;
+            font-size: 12px;
+            font-weight: 600;
         }
 
-        select {
+        input, select, textarea {
             width: 100%;
-            padding: 15px;
-            border: 1px solid #dfd2c2;
-            border-radius: 10px;
-            background: white;
-            font-size: 16px;
+            min-height: 46px;
+            padding: 12px 14px;
+            border: 1px solid #e5dbce;
+            border-radius: 9px;
+            outline: none;
+            background: #fffefa;
+            color: var(--ink);
+            font-size: 13px;
+            transition: border-color .2s ease, box-shadow .2s ease;
         }
 
-        button {
+        input:focus, select:focus, textarea:focus {
+            border-color: #a47756;
+            box-shadow: 0 0 0 3px rgb(164 119 86 / 13%);
+        }
+
+        textarea { min-height: 88px; resize: vertical; }
+
+        .main-button {
             width: 100%;
-            margin-top: 30px;
-            padding: 17px;
-            background: #75452d;
-            color: white;
-            border: none;
+            margin-top: 22px;
+            min-height: 51px;
+            border: 0;
             border-radius: 10px;
-            font-size: 17px;
-            font-weight: bold;
-            cursor: pointer;
+            background: var(--coffee-dark);
+            color: #fffaf2;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .2s ease, transform .2s ease;
         }
 
-        button:hover { background: #54301f; }
-        button:disabled { opacity: .6; cursor: wait; }
+        .main-button:hover { transform: translateY(-2px); background: var(--coffee); }
+        button:disabled { opacity: .65; cursor: wait; transform: none; }
 
         #result {
             display: none;
-            margin-top: 30px;
-            padding: 25px;
-            background: #f5efe6;
-            border-radius: 14px;
-            line-height: 1.7;
+            margin-top: 18px;
+            padding: 21px;
+            border: 1px solid #e8dccd;
+            border-radius: 12px;
+            background: #f6efe5;
+            color: #574438;
+            font-size: 14px;
+            line-height: 1.75;
             white-space: pre-wrap;
         }
 
+        .about {
+            padding: 86px 0;
+            background: #ebe0d2;
+        }
+
+        .about-layout {
+            display: grid;
+            grid-template-columns: .8fr 1.2fr;
+            align-items: center;
+            gap: 75px;
+        }
+
+        .about-mark {
+            display: grid;
+            min-height: 230px;
+            place-items: center;
+            border-radius: 18px;
+            background: radial-gradient(circle at 50% 45%, #e2c9a9 0 27%, #d7bc9a 28% 42%, #c39c73 43% 44%, #74503b 45% 46%, #5b3e2e 47%);
+            box-shadow: inset 0 0 0 14px rgb(255 250 242 / 22%);
+            color: #fff8ee;
+            font-size: 46px;
+        }
+
+        .about .section-title { max-width: 620px; }
+        .about .section-description { max-width: 620px; }
+
+        .management-section {
+            padding: 94px 0 104px;
+            background: var(--cream);
+        }
+
+        .management-card {
+            padding: 34px;
+            border: 1px solid rgb(48 35 28 / 8%);
+            border-radius: 18px;
+            background: var(--paper);
+            box-shadow: 0 18px 48px rgb(48 35 28 / 6%);
+        }
+
+        .management-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            padding-bottom: 23px;
+            border-bottom: 1px solid #eee6dc;
+        }
+
+        .management-heading .section-title { margin-bottom: 5px; font-size: 34px; }
+        .management-heading .section-description { font-size: 13px; }
+        #formHeading, .table-title {
+            margin: 28px 0 8px;
+            font-family: var(--serif);
+            font-size: 22px;
+            font-weight: 400;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 16px;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+        .form-actions { display: flex; gap: 10px; margin-top: 18px; }
+        .form-actions button {
+            min-height: 43px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--coffee);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .form-actions button:hover { transform: translateY(-1px); background: var(--coffee-dark); }
+        .form-actions .secondary-button { background: #8b7b6e; }
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .success { background: #e9f2e7; color: #365b36; }
+        .error { background: #fae9e5; color: #852f27; }
+
+        .table-wrapper { overflow-x: auto; margin-top: 34px; }
+        table { width: 100%; min-width: 650px; border-collapse: collapse; }
+        th, td {
+            padding: 14px 13px;
+            border-bottom: 1px solid #eee6dc;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        th {
+            background: #f4eee5;
+            color: #695747;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        td { color: #55483f; }
+        tbody tr:hover { background: #fdfaf5; }
+        .action-buttons { display: flex; gap: 7px; }
+        .action-buttons button {
+            padding: 8px 11px;
+            border: 0;
+            border-radius: 7px;
+            background: #76533e;
+            color: #fff;
+            font-size: 11px;
+        }
+
+        .action-buttons .delete-button { background: #a3483b; }
+        .action-buttons button:hover { filter: brightness(.9); }
+        .empty-message { padding: 24px; color: var(--muted); text-align: center; }
+
         footer {
+            padding: 25px 24px;
+            background: var(--coffee-dark);
+            color: #c8b7a9;
+            font-size: 11px;
             text-align: center;
-            padding: 25px;
-            color: #78665a;
+        }
+
+        footer span { color: #e4bc8e; }
+
+        @media (max-width: 800px) {
+            .hero-shell { grid-template-columns: 1fr .8fr; gap: 16px; }
+            .coffee-scene { transform: scale(.85); }
+            .recommendation-layout { gap: 36px; }
+            .about-layout { gap: 40px; }
+        }
+
+        @media (max-width: 640px) {
+            html { scroll-padding-top: 72px; }
+            .nav-shell {
+                width: min(100% - 32px, 520px);
+                min-height: 68px;
+                flex-wrap: wrap;
+                gap: 7px 12px;
+                padding: 10px 0;
+            }
+            .logo { font-size: 18px; }
+            .logo-mark { width: 31px; height: 31px; }
+            .nav-links { width: 100%; justify-content: space-between; gap: 7px; font-size: 11px; }
+            .nav-cta { min-height: 39px; padding: 0 13px; font-size: 11px; }
+            .hero { padding: 52px 22px 59px; }
+            .hero-shell { grid-template-columns: 1fr; gap: 5px; }
+            .hero h1 { max-width: 470px; font-size: clamp(48px, 13vw, 68px); }
+            .hero-copy { font-size: 14px; }
+            .hero-art { min-height: 310px; }
+            .coffee-scene { transform: scale(.77); }
+            .art-orbit { width: 285px; }
+            .floating-note { right: 2px; bottom: 32px; }
+            .section-shell { width: min(100% - 36px, 520px); }
+            .discover, .how-it-works { padding: 70px 0; }
+            .mood-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .mood-card { min-height: 144px; padding: 17px; }
+            .steps-grid { grid-template-columns: 1fr; gap: 20px; }
+            .step-card { padding-top: 17px; }
+            .step-number { margin-bottom: 14px; }
+            .recommendation { padding: 70px 0; }
+            .recommendation-layout, .about-layout { grid-template-columns: 1fr; gap: 30px; }
+            .recommendation-copy { padding-top: 0; }
+            .form-card { padding: 23px 19px; }
+            .about { padding: 65px 0; }
+            .about-mark { min-height: 180px; }
+            .management-section { padding: 68px 0; }
+            .management-card { padding: 23px 17px; }
+            .management-heading { align-items: start; flex-direction: column; gap: 7px; }
+            .management-heading .section-title { font-size: 30px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: auto; }
+            .form-actions { flex-wrap: wrap; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<header>
-    <div class="logo">☕ Coffee Barista</div>
-    <div>Powered by Gemini AI</div>
+<header class="site-header">
+    <nav class="nav-shell" aria-label="Main navigation">
+        <a class="logo" href="#home" aria-label="Coffee Barista home">
+            <span class="logo-mark" aria-hidden="true">☕</span>
+            <span>Coffee Barista</span>
+        </a>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#discover">Discover</a>
+            <a href="#about">About</a>
+            <a class="nav-cta" href="#recommendation">Find Your Cup</a>
+        </div>
+    </nav>
 </header>
 
-<section class="hero">
-    <h1>Your mood. Your coffee.</h1>
-    <p>Tell us how you feel. Let AI brew something special.</p>
-</section>
+<main>
+    <section class="hero" id="home">
+        <div class="hero-shell">
+            <div class="hero-content">
+                <span class="eyebrow">A little ritual, just for you</span>
+                <h1>Your mood.<br><em>Your kind of coffee.</em></h1>
+                <p class="hero-copy">
+                    Some days call for a gentle start. Others need a little more spark.
+                    Tell our AI barista how you feel, and find the cup that feels like yours.
+                </p>
+                <div class="hero-actions">
+                    <a class="button-primary" href="#discover">Find your coffee</a>
+                    <a class="text-link" href="#how-it-works">How it works <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+            <div class="hero-art" aria-label="Illustration of a warm cup of coffee" role="img">
+                <div class="art-orbit"></div>
+                <div class="coffee-scene" aria-hidden="true">
+                    <div class="scene-glow"></div>
+                    <div class="steam"></div>
+                    <div class="cup-saucer"></div>
+                    <div class="cup"></div>
+                </div>
+                <div class="floating-note">A moment to yourself<strong>Made for this mood</strong></div>
+            </div>
+        </div>
+    </section>
 
-<main class="container">
-    <label for="mood">How are you feeling today?</label>
-    <select id="mood">
-        <option value="sleepy">😴 Sleepy</option>
-        <option value="happy">😊 Happy</option>
-        <option value="stressed">😵 Stressed</option>
-        <option value="bored">🥱 Bored</option>
-        <option value="energetic">⚡ Energetic</option>
-        <option value="focused">🧠 Need focus</option>
-    </select>
+    <section class="discover" id="discover">
+        <div class="section-shell">
+            <div class="section-intro center">
+                <span class="eyebrow">Start with how you feel</span>
+                <h2 class="section-title">Discover your mood</h2>
+                <p class="section-description">Every feeling has its own little coffee moment. Choose the one that sounds like you.</p>
+            </div>
+            <div class="mood-grid" aria-label="Choose a mood for your coffee recommendation">
+                <button class="mood-card" type="button" data-mood="sleepy" aria-pressed="true">
+                    <span class="mood-icon" aria-hidden="true">☁️</span>
+                    <strong>Sleepy</strong><span>A soft wake-up call, with a little lift.</span>
+                </button>
+                <button class="mood-card" type="button" data-mood="happy" aria-pressed="false">
+                    <span class="mood-icon" aria-hidden="true">☀️</span>
+                    <strong>Happy</strong><span>Something bright to match your day.</span>
+                </button>
+                <button class="mood-card" type="button" data-mood="stressed" aria-pressed="false">
+                    <span class="mood-icon" aria-hidden="true">🌿</span>
+                    <strong>Stressed</strong><span>A comforting pause in a busy day.</span>
+                </button>
+                <button class="mood-card" type="button" data-mood="focused" aria-pressed="false">
+                    <span class="mood-icon" aria-hidden="true">✦</span>
+                    <strong>Focused</strong><span>Make space for your next big idea.</span>
+                </button>
+                <button class="mood-card" type="button" data-mood="relaxed" aria-pressed="false">
+                    <span class="mood-icon" aria-hidden="true">🌙</span>
+                    <strong>Relaxed</strong><span>Keep the calm going, one sip at a time.</span>
+                </button>
+                <button class="mood-card" type="button" data-mood="your-way" aria-pressed="false">
+                    <span class="mood-icon" aria-hidden="true">♡</span>
+                    <strong>Your Way</strong><span>No labels needed. Let the barista surprise you.</span>
+                </button>
+            </div>
+        </div>
+    </section>
 
-    <label for="temperature">What kind of coffee do you prefer?</label>
-    <select id="temperature">
-        <option value="any">Surprise me!</option>
-        <option value="hot">Hot coffee</option>
-        <option value="cold">Cold coffee</option>
-    </select>
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-shell">
+            <div class="section-intro">
+                <span class="eyebrow">Simple as your first sip</span>
+                <h2 class="section-title">A better cup starts with you.</h2>
+                <p class="section-description">A thoughtful recommendation, made in a few easy steps.</p>
+            </div>
+            <div class="steps-grid">
+                <article class="step-card">
+                    <span class="step-number">01</span>
+                    <h3>Check in with yourself.</h3>
+                    <p>Pick the feeling that fits today. There are no wrong answers here.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">02</span>
+                    <h3>Set the temperature.</h3>
+                    <p>Go warm and comforting, cool and refreshing, or let us choose.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">03</span>
+                    <h3>Meet your match.</h3>
+                    <p>Your AI barista finds a coffee idea to suit your moment.</p>
+                </article>
+            </div>
+        </div>
+    </section>
 
-    <button id="brewButton" onclick="brewCoffee()">
-        ☕ Brew My Coffee
-    </button>
+    <section class="recommendation" id="recommendation">
+        <div class="section-shell recommendation-layout">
+            <div class="recommendation-copy">
+                <span class="eyebrow">Your personal coffee moment</span>
+                <h2 class="section-title">Let's find the cup that feels right.</h2>
+                <p class="section-description">A couple of little details are all your barista needs. Your recommendation is freshly brewed by Gemini AI.</p>
+            </div>
+            <div class="form-card">
+                <h3 class="form-card-title">Your coffee, your way</h3>
+                <p class="form-card-subtitle">Tell us what you’re in the mood for.</p>
+                <label for="mood">How are you feeling today?</label>
+                <select id="mood">
+                    <option value="sleepy">Sleepy</option>
+                    <option value="happy">Happy</option>
+                    <option value="stressed">Stressed</option>
+                    <option value="focused">Focused</option>
+                    <option value="relaxed">Relaxed</option>
+                    <option value="your-way">Your Way</option>
+                </select>
+                <label for="temperature">Hot or cold?</label>
+                <select id="temperature">
+                    <option value="any">Surprise me</option>
+                    <option value="hot">Hot coffee</option>
+                    <option value="cold">Cold coffee</option>
+                </select>
+                <button class="main-button" id="brewButton" type="button" onclick="brewCoffee()">Brew My Recommendation</button>
+                <div id="result" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+    </section>
 
-    <div id="result"></div>
+    <section class="about" id="about">
+        <div class="section-shell about-layout">
+            <div class="about-mark" aria-hidden="true">☕</div>
+            <div>
+                <span class="eyebrow">Thoughtfully yours</span>
+                <h2 class="section-title">Coffee is personal. Your recommendation should be, too.</h2>
+                <p class="section-description">Your day is never quite the same twice, and your coffee doesn’t have to be either. Coffee Barista pairs the mood you share with your temperature preference, then asks Gemini AI to dream up a fitting cup. No fixed menu of answers—just a fresh idea for your moment.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="management-section" id="coffee-menu">
+        <div class="section-shell">
+            <div class="management-card">
+                <div class="management-heading">
+                    <div>
+                        <span class="eyebrow">Behind the counter</span>
+                        <h2 class="section-title">Coffee collection</h2>
+                        <p class="section-description">Keep your coffee records neat and up to date.</p>
+                    </div>
+                </div>
+                <h3 id="formHeading">Add New Coffee</h3>
+                <form id="coffeeForm">
+                    <input type="hidden" id="coffeeId">
+                    <div class="form-grid">
+                        <div>
+                            <label for="coffeeName">Coffee Name</label>
+                            <input type="text" id="coffeeName" placeholder="Example: Cappuccino" required>
+                        </div>
+                        <div>
+                            <label for="coffeePrice">Price (₹)</label>
+                            <input type="number" id="coffeePrice" min="0.01" step="0.01" placeholder="150" required>
+                        </div>
+                        <div>
+                            <label for="coffeeCategory">Category</label>
+                            <select id="coffeeCategory" required>
+                                <option value="">Select category</option>
+                                <option value="Hot Coffee">Hot Coffee</option>
+                                <option value="Cold Coffee">Cold Coffee</option>
+                                <option value="Special Coffee">Special Coffee</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="coffeeAvailability">Availability</label>
+                            <select id="coffeeAvailability">
+                                <option value="true">Available</option>
+                                <option value="false">Unavailable</option>
+                            </select>
+                        </div>
+                        <div class="full-width">
+                            <label for="coffeeDescription">Description</label>
+                            <textarea id="coffeeDescription" placeholder="Describe the coffee..." required></textarea>
+                        </div>
+                        <div class="full-width">
+                            <label for="coffeeImage">Image URL</label>
+                            <input type="url" id="coffeeImage" placeholder="https://example.com/coffee.jpg">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" id="saveButton">Add Coffee</button>
+                        <button type="button" class="secondary-button" id="cancelButton" onclick="resetForm()" style="display:none;">Cancel</button>
+                    </div>
+                </form>
+                <div id="message" class="message" role="status" aria-live="polite"></div>
+                <div class="table-wrapper">
+                    <h3 class="table-title">Coffee records</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Availability</th><th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="coffeeTableBody">
+                            <tr><td colspan="6" class="empty-message">Loading coffees...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
 </main>
 
-<footer>Made with ☕ and a little Bengaluru madness.</footer>
+<footer>Made with <span>☕</span> and a little Bengaluru madness.</footer>
 
 <script>
+
+// ===================================
+// GEMINI AI RECOMMENDATION
+// ===================================
+
 async function brewCoffee() {
+
     const mood = document.getElementById("mood").value;
     const temperature = document.getElementById("temperature").value;
+
     const button = document.getElementById("brewButton");
     const result = document.getElementById("result");
 
     button.disabled = true;
-    button.textContent = "☕ Brewing your recommendation...";
+    button.textContent = "Brewing your recommendation...";
+
     result.style.display = "block";
     result.textContent = "Your AI barista is thinking...";
 
     try {
+
         const response = await fetch(
             `/coffee?mood=${encodeURIComponent(mood)}&temperature=${encodeURIComponent(temperature)}`
         );
 
         if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP ${response.status}: ${errorText}`);
+            throw new Error("AI recommendation failed");
         }
 
         const recommendation = await response.text();
+
         result.textContent = recommendation;
 
     } catch (error) {
-        result.textContent = "Something went wrong. Please try again.";
+
+        result.textContent =
+            "Something went wrong. Please try again.";
+
     } finally {
+
         button.disabled = false;
-        button.textContent = "☕ Brew My Coffee";
+        button.textContent = "Brew My Recommendation";
+
     }
 }
+
+
+// ===================================
+// COFFEE CRUD API
+// ===================================
+
+const API_URL = "/coffee/api/coffees";
+
+
+// LOAD ALL COFFEES
+
+async function loadCoffees() {
+
+    const tableBody = document.getElementById("coffeeTableBody");
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Unable to load coffees");
+        }
+
+        const coffees = await response.json();
+
+        tableBody.replaceChildren();
+
+        if (coffees.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 6;
+            cell.className = "empty-message";
+            cell.textContent = "No coffee records found. Add your first coffee!";
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+
+            return;
+        }
+
+        coffees.forEach(coffee => {
+
+            const row = document.createElement("tr");
+
+            addCell(row, coffee.coffeeId);
+            addCell(row, coffee.name);
+            addCell(row, "₹" + coffee.price);
+            addCell(row, coffee.category);
+            addCell(
+                row,
+                coffee.availability ? "Available" : "Unavailable"
+            );
+
+            const actionCell = document.createElement("td");
+
+            const actions = document.createElement("div");
+            actions.className = "action-buttons";
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.type = "button";
+            editButton.addEventListener("click", () => editCoffee(coffee));
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.type = "button";
+            deleteButton.className = "delete-button";
+            deleteButton.addEventListener("click", () => deleteCoffee(coffee.coffeeId));
+
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+
+            actionCell.appendChild(actions);
+            row.appendChild(actionCell);
+
+            tableBody.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        tableBody.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.className = "empty-message";
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+
+    }
+
+}
+
+
+// HELPER FUNCTION TO CREATE TABLE CELLS
+
+function addCell(row, value) {
+
+    const cell = document.createElement("td");
+    cell.textContent = value ?? "";
+
+    row.appendChild(cell);
+
+}
+
+
+// ADD OR UPDATE COFFEE
+
+document.getElementById("coffeeForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const id = document.getElementById("coffeeId").value;
+
+        const coffee = {
+
+            name: document.getElementById("coffeeName").value,
+            description: document.getElementById("coffeeDescription").value,
+            price: Number(document.getElementById("coffeePrice").value),
+            category: document.getElementById("coffeeCategory").value,
+            imageUrl: document.getElementById("coffeeImage").value,
+            availability:
+                document.getElementById("coffeeAvailability").value === "true"
+
+        };
+
+        const saveButton = document.getElementById("saveButton");
+
+        saveButton.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                id ? `${API_URL}/${id}` : API_URL,
+                {
+                    method: id ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(coffee)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to save coffee");
+            }
+
+            showMessage(
+                id ? "Coffee updated successfully!" : "Coffee added successfully!",
+                "success"
+            );
+
+            resetForm();
+            await loadCoffees();
+
+        } catch (error) {
+
+            showMessage(error.message, "error");
+
+        } finally {
+
+            saveButton.disabled = false;
+
+        }
+
+    });
+
+
+// EDIT COFFEE
+
+function editCoffee(coffee) {
+
+    document.getElementById("coffeeId").value = coffee.coffeeId;
+    document.getElementById("coffeeName").value = coffee.name;
+    document.getElementById("coffeeDescription").value = coffee.description;
+    document.getElementById("coffeePrice").value = coffee.price;
+    document.getElementById("coffeeCategory").value = coffee.category;
+    document.getElementById("coffeeImage").value = coffee.imageUrl || "";
+
+    document.getElementById("coffeeAvailability").value =
+        String(coffee.availability);
+
+    document.getElementById("formHeading").textContent = "Update Coffee";
+    document.getElementById("saveButton").textContent = "💾 Update Coffee";
+    document.getElementById("cancelButton").style.display = "block";
+
+    document.getElementById("coffeeForm").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// DELETE COFFEE
+
+async function deleteCoffee(id) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this coffee?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to delete coffee");
+        }
+
+        showMessage("Coffee deleted successfully!", "success");
+
+        resetForm();
+        await loadCoffees();
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// RESET FORM
+
+function resetForm() {
+
+    document.getElementById("coffeeForm").reset();
+
+    document.getElementById("coffeeId").value = "";
+
+    document.getElementById("formHeading").textContent = "Add New Coffee";
+
+    document.getElementById("saveButton").textContent = "➕ Add Coffee";
+
+    document.getElementById("cancelButton").style.display = "none";
+
+}
+
+
+// SHOW MESSAGE
+
+function showMessage(text, type) {
+
+    const message = document.getElementById("message");
+
+    message.textContent = text;
+    message.className = "message " + type;
+    message.style.display = "block";
+
+}
+
+
+// LOAD COFFEES AND CONNECT THE MOOD CARDS WHEN THE PAGE OPENS
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadCoffees();
+
+    const moodSelect = document.getElementById("mood");
+    const moodCards = document.querySelectorAll(".mood-card");
+
+    function selectMood(mood) {
+        moodSelect.value = mood;
+        moodCards.forEach(card => {
+            card.setAttribute("aria-pressed", String(card.dataset.mood === mood));
+        });
+    }
+
+    moodCards.forEach(card => {
+        card.addEventListener("click", () => {
+            selectMood(card.dataset.mood);
+            document.getElementById("recommendation").scrollIntoView({
+                behavior: "smooth"
+            });
+        });
+    });
+
+    moodSelect.addEventListener("change", () => selectMood(moodSelect.value));
+});
+
 </script>
 
 </body>
